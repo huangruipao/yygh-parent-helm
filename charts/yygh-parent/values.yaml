@@ -1,0 +1,260 @@
+# ============================================================
+# CI 会改写 services.<name>.image.tag
+# 缩进契约：services(0) -> 服务名(2) -> image(4) -> tag(6)
+# 改结构请同步修改 Tekton 的 update-deploy-repo Task
+# ============================================================
+
+global:
+  imageRegistry: harbor.gfbim.cn
+  imagePullSecrets:
+  - name: harbor-pull
+  imagePullPolicy: IfNotPresent
+  timezone: Asia/Shanghai
+  javaOpts: "-Xms256m -Xmx512m -Dfile.encoding=utf8"
+  spring:
+    profiles: prod
+    nacosAddr: nacos-cs.nacos:8848
+    nacosConfigFileExtension: yml
+  # 源码 Dockerfile 里写死 his-nacos.his:8848；
+  # 置 true 会额外创建 ExternalName Service his-nacos 指向 nacos-cs.nacos
+  hisNacosCompat: false
+
+services:
+  server-gateway:
+    enabled: true
+    image:
+      repository: yygh/server-gateway
+      tag: "1.0.0"
+    replicas: 2
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: true
+      className: traefik
+      host: yygh.gfbim.cn
+      path: /
+      pathType: Prefix
+
+  hospital-manage:
+    enabled: true
+    image:
+      repository: yygh/hospital-manage
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+      className: traefik
+      host: yygh-admin.gfbim.cn
+      path: /
+      pathType: Prefix
+
+  service-hosp:
+    enabled: true
+    image:
+      repository: yygh/service-hosp
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-cmn:
+    enabled: true
+    image:
+      repository: yygh/service-cmn
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-user:
+    enabled: true
+    image:
+      repository: yygh/service-user
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-order:
+    enabled: true
+    image:
+      repository: yygh/service-order
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-oss:
+    enabled: true
+    image:
+      repository: yygh/service-oss
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-sms:
+    enabled: true
+    image:
+      repository: yygh/service-sms
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  service-statistics:
+    enabled: true
+    image:
+      repository: yygh/service-statistics
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false
+
+  # 定时任务型服务：不对外暴露 Service
+  service-task:
+    enabled: true
+    image:
+      repository: yygh/service-task
+      tag: "1.0.0"
+    replicas: 1
+    containerPort: 8080
+    extraParams: ""
+    env: []
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    service:
+      enabled: false
+      type: ClusterIP
+      port: 8080
+    ingress:
+      enabled: false

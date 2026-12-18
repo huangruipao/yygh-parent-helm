@@ -1,0 +1,15 @@
+apiVersion: v2
+name: yygh-parent
+description: 尚硅谷 yygh 预约挂号平台 —— 按 yygh-parent 真实模块结构生成的通用微服务 Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+- yygh
+- spring-boot
+- spring-cloud
+home: https://github.com/huangruipao/yygh-parent
+sources:
+- https://github.com/huangruipao/yygh-parent
+maintainers:
+- name: huangruipao

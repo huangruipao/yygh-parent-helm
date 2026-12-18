@@ -1,0 +1,39 @@
+{{- range $name, $svc := .Values.services }}
+{{- if and $svc.enabled $svc.service.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "yygh.serviceLabels" (dict "name" $name "root" $) | nindent 4 }}
+spec:
+  type: {{ $svc.service.type | default "ClusterIP" }}
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+  - name: http
+    port: {{ $svc.service.port }}
+    targetPort: {{ $svc.containerPort }}
+    protocol: TCP
+{{- end }}
+{{- end }}
+
+{{- if .Values.global.hisNacosCompat }}
+---
+# 兼容源码 Dockerfile 里写死的 --spring.cloud.nacos.server-addr=his-nacos.his:8848
+apiVersion: v1
+kind: Service
+metadata:
+  name: his-nacos
+  labels:
+    {{- include "yygh.labels" . | nindent 4 }}
+spec:
+  type: ExternalName
+  externalName: nacos-cs.nacos.svc.cluster.local
+  ports:
+  - name: http
+    port: 8848
+    protocol: TCP
+{{- end }}

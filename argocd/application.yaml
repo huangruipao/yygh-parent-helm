@@ -1,0 +1,67 @@
+# 一键在 ArgoCD 里注册本项目（修改过域名/账号后可直接 apply）
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: yygh
+  namespace: argocd
+spec:
+  description: yygh 预约挂号平台
+  sourceRepos:
+  - https://github.com/huangruipao/yygh-parent-helm.git
+  destinations:
+  - namespace: his
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+  - group: apps
+    kind: Deployment
+  - group: ""
+    kind: Service
+  - group: ""
+    kind: ConfigMap
+  - group: ""
+    kind: Secret
+  - group: networking.k8s.io
+    kind: Ingress
+  roles:
+  - name: ci
+    description: Tekton CI 机器人（仅 sync / get）
+    policies:
+    - p, proj:yygh:ci, applications, get, yygh/*, allow
+    - p, proj:yygh:ci, applications, sync, yygh/*, allow
+    - p, proj:yygh:ci, applications, action/*, yygh/*, allow
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: yygh-parent
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: yygh
+  source:
+    repoURL: https://github.com/huangruipao/yygh-parent-helm.git
+    targetRevision: main
+    path: charts/yygh-parent
+    helm:
+      releaseName: yygh-parent
+      valueFiles:
+      - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: his
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - PrunePropagationPolicy=foreground
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
