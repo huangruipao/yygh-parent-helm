@@ -1,4 +1,4 @@
-# 一键在 ArgoCD 里注册本项目（修改过域名/账号后可直接 apply）
+# 一键在 ArgoCD 里注册本项目（方案 C：chart 由 Harbor OCI 承载，本仓库只作为 chart 源码）
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -7,7 +7,7 @@ metadata:
 spec:
   description: yygh 预约挂号平台
   sourceRepos:
-  - https://github.com/huangruipao/yygh-parent-helm.git
+  - harbor.gfbim.cn/yygh-charts
   destinations:
   - namespace: his
     server: https://kubernetes.default.svc
@@ -42,13 +42,11 @@ metadata:
 spec:
   project: yygh
   source:
-    repoURL: https://github.com/huangruipao/yygh-parent-helm.git
-    targetRevision: main
-    path: charts/yygh-parent
+    repoURL: harbor.gfbim.cn/yygh-charts
+    chart: yygh-parent
+    targetRevision: "1.0.0"
     helm:
       releaseName: yygh-parent
-      valueFiles:
-      - values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: his
@@ -57,7 +55,7 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-    - CreateNamespace=true
+    - CreateNamespace=false
     - PrunePropagationPolicy=foreground
     retry:
       limit: 3
